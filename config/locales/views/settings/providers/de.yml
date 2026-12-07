@@ -271,6 +271,7 @@ de:
         enable_banking: Synchronisiert europäische Bankkonten über PSD2-Open-Banking.
         financekit: Synchronisiert (einige) FinanceKit-Konten über die Sure-App für iOS.
         fio: Synchronisiert ein Konto bei der Fio banka über einen API-Token mit Lesezugriff.
+        fints: Synchronisiert Konten und Depotbestände deutscher Banken über FinTS.
         ibkr: Synchronisiert Depots bei Interactive Brokers über Flex-Query-Importe.
         indexa_capital: Verfolgt dein automatisiertes Portfolio bei Indexa Capital.
         kraken: Synchronisiert Guthaben und ausgeführte Spot-Trades bei Kraken über einen API-Key mit Lesezugriff.

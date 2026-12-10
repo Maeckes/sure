@@ -49,6 +49,50 @@ Sure is a fully working personal finance app that can be [self hosted with Docke
 Sure can be accessed from a browser, the macOS desktop app, the mobile app, API
 clients, and LLM agents. See [Sure Clients](docs/clients.md) for an overview.
 
+### FinTS in this fork (Docker)
+
+1. Follow the [Docker setup guide](docs/hosting/docker.md). Set the image for
+   both `web` and `worker` to `ghcr.io/maeckes/sure:feature-fints`.
+   The FinTS worker comes with the image.
+2. Set `FINTS_PRODUCT_ID` in your local `.env` to your full 25-character
+   [registered FinTS product identifier](https://www.fints.org/de/hersteller/produktregistrierung).
+   Add `FINTS_PRODUCT_ID: ${FINTS_PRODUCT_ID}` to the shared Rails environment
+   block used by both services. Keep `SELF_HOSTED: "true"` and configure
+   [Active Record encryption](docs/hosting/docker.md#encrypting-sensitive-data).
+   Preserve existing keys when upgrading and keep your `.env` out of Git.
+   Then run `docker compose pull web worker` and `docker compose up -d`.
+3. In Sure, open **Bank sync → FinTS → Add FinTS connection**. A bank preset
+   fills in its bank name, BLZ, and endpoint. Choose **Add another bank**
+   if your bank isn't listed. For a custom bank,
+   enter its name, eight-digit BLZ, and official HTTPS FinTS endpoint.
+   Enter your bank user ID, PIN, and customer ID if your bank requires it.
+   Save, select **Discover accounts**, and link the accounts you want to sync.
+
+ING checking, savings, and depot holdings were tested live. Compatibility with
+other banks depends on the FinTS operations and TAN methods available for
+your account. The [Subsembly directory](https://subsembly.com/banken.html)
+lists BLZs and TAN methods. Obtain the endpoint from your bank before entering
+credentials. Enable Banking can be used alongside FinTS.
+
+To extend the bank search, save the Subsembly page as HTML and optionally save
+[HBCI4Java's `blz.properties`](https://raw.githubusercontent.com/hbci4j/hbci4java/master/src/main/resources/blz.properties).
+Mount your local files read-only on the `web` service and configure their paths:
+
+```yaml
+    volumes:
+      # Keep the existing storage mount.
+      - ./fints-banks.html:/rails/fints-banks.html:ro
+      - ./blz.properties:/rails/fints-endpoints.properties:ro
+    environment:
+      <<: *rails_env
+      FINTS_BANK_DIRECTORY_HTML: /rails/fints-banks.html
+      FINTS_BANK_ENDPOINTS_PROPERTIES: /rails/fints-endpoints.properties
+```
+
+Sure searches by bank name or BLZ. It suggests an endpoint only when the BLZ
+and BIC match a single HTTPS FinTS 3.0 address. Verify directory suggestions
+with your bank. If the endpoint is missing, enter it manually before saving.
+
 ## Forking and Attribution
 
 This repo is a community fork of the archived Maybe Finance repo.

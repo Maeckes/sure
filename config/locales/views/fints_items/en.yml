@@ -5,6 +5,9 @@ en:
       title: "Add FinTS connection"
     form:
       profile: "Bank profile"
+      bank_search: "Search by bank name or BLZ"
+      no_banks_found: "No matches. Choose “Add another bank” below."
+      other_bank: "Add another bank"
       ing: "ING Deutschland"
       custom: "Custom FinTS bank"
       connection_name: "Connection name"

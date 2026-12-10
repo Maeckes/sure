@@ -5,6 +5,9 @@ de:
       title: "FinTS-Verbindung hinzufügen"
     form:
       profile: "Bankprofil"
+      bank_search: "Nach Bankname oder BLZ suchen"
+      no_banks_found: "Keine Treffer. Wähle unten „Andere Bank hinzufügen“."
+      other_bank: "Andere Bank hinzufügen"
       ing: "ING Deutschland"
       custom: "Andere FinTS-Bank"
       connection_name: "Name der Verbindung"

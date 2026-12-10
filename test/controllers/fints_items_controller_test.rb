@@ -18,8 +18,17 @@ class FintsItemsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "form[action=?][method=post]", fints_items_path
     assert_select "input[name='fints_item[pin]'][type=password][autocomplete=new-password]"
-    assert_select "input[name='fints_item[bank_code]'][value=50010517]"
-    assert_select "input[name='fints_item[endpoint]'][value='https://fints.ing.de/fints/']"
+    assert_select "select[name='fints_item[profile_id]'] option[value=custom][selected]"
+    assert_select "option[value=naspa]" do |options|
+      assert_equal "Nassauische Sparkasse · 51050015 · https://banking-hs7.s-fints-pt-hs.de/fints30", options.first["data-details"]
+    end
+    assert_select "fieldset[data-fints-profile-target=custom]:not([disabled])" do
+      %w[bank_name bank_code endpoint].each do |field|
+        assert_select "input[name='fints_item[#{field}]']" do |inputs|
+          assert_empty inputs.first["value"].to_s
+        end
+      end
+    end
   end
 
   test "ING profile creates encrypted credentials from registered bank values without contacting the bank" do
@@ -69,12 +78,70 @@ class FintsItemsControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "dummy-pin"
   end
 
+  test "Naspa preset uses its published bank details without contacting it" do
+    Fints::WorkerClient.any_instance.expects(:call).never
+
+    assert_difference "FintsItem.count", 1 do
+      post fints_items_url, params: {
+        fints_item: { profile_id: "naspa", name: "Naspa", fints_user_id: "dummy-user", pin: "dummy-pin" }
+      }
+    end
+
+    created = @family.fints_items.find_by!(name: "Naspa")
+    assert_redirected_to accounts_fints_item_path(created)
+    assert_equal [ "Nassauische Sparkasse", "51050015", "https://banking-hs7.s-fints-pt-hs.de/fints30" ],
+      [ created.bank_name, created.bank_code, created.endpoint ]
+  end
+
+  test "custom profile saves the supplied bank without contacting it" do
+    Fints::WorkerClient.any_instance.expects(:call).never
+
+    assert_difference "FintsItem.count", 1 do
+      post fints_items_url, params: {
+        fints_item: {
+          profile_id: "custom", name: "My bank", bank_name: "Example Bank", bank_code: "12345678",
+          endpoint: "https://bank.example/fints", fints_user_id: "dummy-user", pin: "dummy-pin"
+        }
+      }
+    end
+
+    created = @family.fints_items.find_by!(name: "My bank")
+    assert_redirected_to accounts_fints_item_path(created)
+    assert_equal [ "Example Bank", "12345678", "https://bank.example/fints" ],
+      [ created.bank_name, created.bank_code, created.endpoint ]
+  end
+
   test "another family cannot view a FinTS connection" do
     sign_in users(:empty)
 
     get accounts_fints_item_url(@item)
 
     assert_response :not_found
+  end
+
+  test "a directory bank keeps the selected name and BLZ and validates the endpoint" do
+    Fints::BankDirectory.stubs(:load).returns(OpenStruct.new(banks: {
+      "directory-12345678" => { bank_name: "Example Bank", bank_code: "12345678", endpoint: nil }
+    }))
+    Fints::WorkerClient.any_instance.expects(:call).never
+    attributes = { profile_id: "directory-12345678", name: "Directory test", fints_user_id: "dummy-user", pin: "dummy-pin" }
+
+    get new_fints_item_url
+    assert_select "option[value=directory-12345678][data-bank-code='12345678']"
+
+    assert_no_difference "FintsItem.count" do
+      post fints_items_url, params: { fints_item: attributes }
+    end
+    assert_response :unprocessable_entity
+
+    assert_difference "FintsItem.count", 1 do
+      post fints_items_url, params: {
+        fints_item: attributes.merge(bank_name: "Ignored", bank_code: "99999999", endpoint: "https://bank.example/fints")
+      }
+    end
+    created = @family.fints_items.find_by!(name: "Directory test")
+    assert_equal [ "Example Bank", "12345678", "https://bank.example/fints" ],
+      created.attributes.values_at("bank_name", "bank_code", "endpoint")
   end
 
   test "credential creation remains protected by CSRF" do

@@ -30,7 +30,7 @@ class Fints::BankDirectory
     @banks = read_banks(html).each_with_object({}) do |(code, bic, name), banks|
       next if preset_codes.include?(code)
 
-      bank = { bank_code: code, bank_name: name, endpoint: endpoints[[code, bic]] }
+      bank = { bank_code: code, bank_name: name, endpoint: endpoints[[ code, bic ]] }
       banks["directory-#{code}"] ||= bank
     end
   end
@@ -63,7 +63,7 @@ class Fints::BankDirectory
         next unless version == "300" && endpoint.present? && normalized_bic(bic).present?
 
         Fints::EndpointValidator.validate!(endpoint)
-        candidates[[code, normalized_bic(bic)]] << endpoint
+        candidates[[ code, normalized_bic(bic) ]] << endpoint
       rescue Fints::EndpointValidator::InvalidEndpoint
         next
       end

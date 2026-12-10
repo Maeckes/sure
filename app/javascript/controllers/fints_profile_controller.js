@@ -2,8 +2,8 @@ import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
   static targets = [
-    "profile", "custom", "details", "empty", "searchPanel", "nativePicker",
-    "results", "more",
+    "profile", "bankFields", "connectionName", "empty", "searchPanel",
+    "nativePicker", "results", "more", "source",
   ];
 
   connect() {
@@ -55,29 +55,34 @@ export default class extends Controller {
   }
 
   #search(query) {
-    this.matches = this.options.filter(({ searchable }) => searchable.includes(query));
+    this.matches = query
+      ? this.options.filter(({ searchable }) => searchable.includes(query))
+      : [];
     this.rendered = 0;
     this.resultsTarget.replaceChildren();
     this.resultsTarget.hidden = this.matches.length === 0;
-    this.emptyTarget.hidden = this.matches.length > 0;
+    this.emptyTarget.hidden = !query || this.matches.length > 0;
+    this.sourceTarget.hidden = this.matches.length === 0;
     this.showMore();
   }
 
   update(event) {
     const option = this.profileTarget.selectedOptions[0];
-    const details = option?.dataset.details;
-    const usesPreset = Boolean(details);
-    this.customTarget.hidden = usesPreset;
-    this.customTarget.disabled = usesPreset;
-    this.detailsTarget.hidden = !usesPreset && !option?.dataset.bankCode;
-    this.detailsTarget.textContent =
-      details ?? (option?.dataset.bankCode ? option.text : "");
-
-    for (const field of this.customTarget.querySelectorAll("[data-bank-field]")) {
+    const bank = option?.dataset ?? {};
+    for (const field of this.bankFieldsTarget.querySelectorAll("[data-bank-field]")) {
       const key = field.dataset.bankField;
-      field.readOnly = Boolean(option?.dataset.bankCode) && key !== "endpoint";
-      if (event) field.value = option?.dataset[key] ?? "";
+      field.readOnly =
+        bank.preset === "true" || (Boolean(bank.bankCode) && key !== "endpoint");
+      if (event) field.value = bank[key] ?? "";
     }
+
+    if (event) {
+      const currentName = this.connectionNameTarget.value;
+      if (!currentName.trim() || currentName === this.suggestedName) {
+        this.connectionNameTarget.value = bank.bankName ?? "";
+      }
+    }
+    this.suggestedName = bank.bankName ?? "";
   }
 
   #normalize(value) {

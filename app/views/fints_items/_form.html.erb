@@ -11,7 +11,7 @@
   <% preset = Fints::Profile::PRESETS[profile_id] %>
   <% bank_options = Fints::Profile::PRESETS.map do |id, bank|
        ["#{bank.fetch(:bank_name)} · #{bank.fetch(:bank_code)}", id,
-        { data: { details: bank.values_at(:bank_name, :bank_code, :endpoint).join(" · ") } }]
+        { data: bank.merge(preset: true) }]
      end %>
   <% bank_options += @bank_directory.map do |id, bank|
        ["#{bank.fetch(:bank_name)} · #{bank.fetch(:bank_code)}", id,
@@ -24,7 +24,7 @@
     <%= search_field_tag "fints_bank_search", nil, name: nil, autocomplete: "off",
                          class: "w-full rounded-lg border border-primary bg-container px-3 py-2 text-sm text-primary",
                          data: { action: "input->fints-profile#filter" } %>
-    <%= tag.ul id: "fints_bank_results", class: "max-h-60 overflow-y-auto rounded-lg border border-primary",
+    <%= tag.ul id: "fints_bank_results", hidden: true, class: "max-h-60 overflow-y-auto rounded-lg border border-primary",
                aria: { label: t(".bank_search") }, data: { fints_profile_target: "results" } %>
     <%= tag.p t(".no_banks_found"), hidden: true, class: "text-sm text-secondary",
               data: { fints_profile_target: "empty" }, role: "status" %>
@@ -36,22 +36,20 @@
       <%= render DS::Button.new(text: t(".other_bank"), type: :button, variant: :secondary,
                                 data: { action: "fints-profile#chooseCustom" }) %>
     </div>
-    <%= tag.p t(".directory_source"), class: "text-sm text-secondary" %>
+    <%= tag.p t(".directory_source"), hidden: true, class: "text-sm text-secondary",
+              data: { fints_profile_target: "source" } %>
   </div>
   <div data-fints-profile-target="nativePicker">
   <%= form.select :profile_id, options_for_select(bank_options, profile_id),
                   { label: t("fints_items.form.profile") },
                   { required: true, data: { fints_profile_target: "profile", action: "change->fints-profile#update" } } %>
   </div>
-  <%= tag.p preset&.values_at(:bank_name, :bank_code, :endpoint)&.join(" · "),
-            hidden: preset.nil?, class: "text-sm text-secondary break-words",
-            data: { fints_profile_target: "details" }, aria: { live: "polite" } %>
-  <%= form.text_field :name, label: t("fints_items.form.connection_name"), required: true %>
-  <%= tag.fieldset class: "space-y-3", hidden: preset.present?, disabled: preset.present?,
-                   data: { fints_profile_target: "custom" } do %>
-    <%= form.text_field :bank_name, label: t("fints_items.form.bank_name"), required: true, value: (fints_item.bank_name unless preset), data: { bank_field: "bankName" } %>
-    <%= form.text_field :bank_code, label: t("fints_items.form.bank_code"), required: true, inputmode: "numeric", value: (fints_item.bank_code unless preset), data: { bank_field: "bankCode" } %>
-    <%= form.text_field :endpoint, label: t("fints_items.form.endpoint"), required: true, spellcheck: false, value: (fints_item.endpoint unless preset), data: { bank_field: "endpoint" } %>
+  <%= form.text_field :name, label: t("fints_items.form.connection_name"), required: true,
+                      data: { fints_profile_target: "connectionName" } %>
+  <%= tag.fieldset class: "space-y-3", data: { fints_profile_target: "bankFields" } do %>
+    <%= form.text_field :bank_name, label: t("fints_items.form.bank_name"), required: true, readonly: preset.present?, data: { bank_field: "bankName" } %>
+    <%= form.text_field :bank_code, label: t("fints_items.form.bank_code"), required: true, readonly: preset.present?, inputmode: "numeric", data: { bank_field: "bankCode" } %>
+    <%= form.text_field :endpoint, label: t("fints_items.form.endpoint"), required: true, readonly: preset.present?, spellcheck: false, data: { bank_field: "endpoint" } %>
   <% end %>
   <%= form.text_field :fints_user_id,
                       label: t("fints_items.form.user_id"), required: true,

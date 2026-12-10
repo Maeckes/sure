@@ -20,9 +20,13 @@ class FintsItemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name='fints_item[pin]'][type=password][autocomplete=new-password]"
     assert_select "select[name='fints_item[profile_id]'] option[value=custom][selected]"
     assert_select "option[value=naspa]" do |options|
-      assert_equal "Nassauische Sparkasse · 51050015 · https://banking-hs7.s-fints-pt-hs.de/fints30", options.first["data-details"]
+      assert_equal "Nassauische Sparkasse", options.first["data-bank-name"]
+      assert_equal "51050015", options.first["data-bank-code"]
+      assert_equal "https://banking-hs7.s-fints-pt-hs.de/fints30", options.first["data-endpoint"]
+      assert_equal "true", options.first["data-preset"]
     end
-    assert_select "fieldset[data-fints-profile-target=custom]:not([disabled])" do
+    assert_select "#fints_bank_results[hidden]", text: ""
+    assert_select "fieldset[data-fints-profile-target=bankFields]:not([disabled])" do
       %w[bank_name bank_code endpoint].each do |field|
         assert_select "input[name='fints_item[#{field}]']" do |inputs|
           assert_empty inputs.first["value"].to_s

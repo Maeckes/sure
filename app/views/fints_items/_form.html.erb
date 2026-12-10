@@ -17,18 +17,32 @@
        ["#{bank.fetch(:bank_name)} · #{bank.fetch(:bank_code)}", id,
         { data: bank.slice(:bank_name, :bank_code, :endpoint).compact }]
      end %>
+  <% bank_options.sort_by! { |label, _, _| label.downcase } %>
   <% bank_options << [t(".other_bank"), "custom"] %>
-  <div>
+  <div hidden data-fints-profile-target="searchPanel" class="space-y-2">
     <%= label_tag "fints_bank_search", t(".bank_search"), class: "text-sm text-primary" %>
     <%= search_field_tag "fints_bank_search", nil, name: nil, autocomplete: "off",
                          class: "w-full rounded-lg border border-primary bg-container px-3 py-2 text-sm text-primary",
                          data: { action: "input->fints-profile#filter" } %>
+    <%= tag.ul id: "fints_bank_results", class: "max-h-60 overflow-y-auto rounded-lg border border-primary",
+               aria: { label: t(".bank_search") }, data: { fints_profile_target: "results" } %>
     <%= tag.p t(".no_banks_found"), hidden: true, class: "text-sm text-secondary",
               data: { fints_profile_target: "empty" }, role: "status" %>
+    <div class="flex flex-wrap gap-2">
+      <%= tag.div hidden: true, data: { fints_profile_target: "more" } do %>
+        <%= render DS::Button.new(text: t(".more_banks"), type: :button, variant: :secondary,
+                                  data: { action: "fints-profile#showMore" }) %>
+      <% end %>
+      <%= render DS::Button.new(text: t(".other_bank"), type: :button, variant: :secondary,
+                                data: { action: "fints-profile#chooseCustom" }) %>
+    </div>
+    <%= tag.p t(".directory_source"), class: "text-sm text-secondary" %>
   </div>
+  <div data-fints-profile-target="nativePicker">
   <%= form.select :profile_id, options_for_select(bank_options, profile_id),
                   { label: t("fints_items.form.profile") },
                   { required: true, data: { fints_profile_target: "profile", action: "change->fints-profile#update" } } %>
+  </div>
   <%= tag.p preset&.values_at(:bank_name, :bank_code, :endpoint)&.join(" · "),
             hidden: preset.nil?, class: "text-sm text-secondary break-words",
             data: { fints_profile_target: "details" }, aria: { live: "polite" } %>

@@ -61,9 +61,12 @@ clients, and LLM agents. See [Sure Clients](docs/clients.md) for an overview.
    [Active Record encryption](docs/hosting/docker.md#encrypting-sensitive-data).
    Preserve existing keys when upgrading and keep your `.env` out of Git.
    Then run `docker compose pull web worker` and `docker compose up -d`.
-3. In Sure, open **Bank sync → FinTS → Add FinTS connection**. A bank preset
-   fills in its bank name, BLZ, and endpoint. Choose **Add another bank**
-   if your bank isn't listed. For a custom bank,
+3. In Sure, open **Bank sync → FinTS → Add FinTS connection**. The image
+   includes the current German bank sort-code directory (Quelle: Deutsche
+   Bundesbank, effective 7 December 2026). Search by bank name or BLZ and select
+   a result. Sure fills in the bank name, BLZ, and the FinTS endpoint when known.
+   The BLZ directory also lists institutions without FinTS. For an unknown
+   bank, choose **Add another bank** and
    enter its name, eight-digit BLZ, and official HTTPS FinTS endpoint.
    Enter your bank user ID, PIN, and customer ID if your bank requires it.
    Save, select **Discover accounts**, and link the accounts you want to sync.
@@ -74,7 +77,7 @@ your account. The [Subsembly directory](https://subsembly.com/banken.html)
 lists BLZs and TAN methods. Obtain the endpoint from your bank before entering
 credentials. Enable Banking can be used alongside FinTS.
 
-To extend the bank search, save the Subsembly page as HTML and optionally save
+Optional: To supplement the built-in sort-code directory, save the Subsembly page as HTML and optionally save
 [HBCI4Java's `blz.properties`](https://raw.githubusercontent.com/hbci4j/hbci4java/master/src/main/resources/blz.properties).
 Mount your local files read-only on the `web` service and configure their paths:
 

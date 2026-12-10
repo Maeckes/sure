@@ -6,7 +6,9 @@ en:
     form:
       profile: "Bank profile"
       bank_search: "Search by bank name or BLZ"
-      no_banks_found: "No matches. Choose “Add another bank” below."
+      no_banks_found: "No matches. Choose “Add another bank”."
+      more_banks: "Show more banks"
+      directory_source: "Source for bank names and sort codes: Deutsche Bundesbank. Only some banks have a prefilled FinTS endpoint."
       other_bank: "Add another bank"
       ing: "ING Deutschland"
       custom: "Custom FinTS bank"

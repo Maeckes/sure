@@ -7,6 +7,9 @@ FROM registry.docker.com/library/ruby:$RUBY_VERSION-slim AS base
 # Rails app lives here
 WORKDIR /rails
 
+# Unmodified public bank sort-code directory. Quelle: Deutsche Bundesbank.
+ADD --chmod=0644 --checksum=sha256:d692738ab2b9e858d5217d04ec8dc3070051b2c48adf64c7cf9dd24be005d951 https://www.bundesbank.de/resource/blob/926192/f59abcdcf30c13019223134473b74fe8/472B63F073F071307366337C94F8C870/blz-aktuell-csv-data.csv /opt/fints-bank-directory.csv
+
 # Install base packages
 # poppler-utils provides pdftoppm, required for the PDF vision processing path
 #

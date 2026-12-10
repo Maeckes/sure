@@ -6,7 +6,9 @@ de:
     form:
       profile: "Bankprofil"
       bank_search: "Nach Bankname oder BLZ suchen"
-      no_banks_found: "Keine Treffer. Wähle unten „Andere Bank hinzufügen“."
+      no_banks_found: "Keine Treffer. Wähle „Andere Bank hinzufügen“."
+      more_banks: "Weitere Banken anzeigen"
+      directory_source: "Quelle für Banknamen und BLZ: Deutsche Bundesbank. Der FinTS-Endpunkt ist nur bei einigen Banken vorbelegt."
       other_bank: "Andere Bank hinzufügen"
       ing: "ING Deutschland"
       custom: "Andere FinTS-Bank"

@@ -3,6 +3,22 @@
 require "test_helper"
 
 class Fints::BankDirectoryTest < ActiveSupport::TestCase
+  test "uses active main entries from the bundled sort code file" do
+    csv = <<~CSV
+      Bankleitzahl;Merkmal;Bezeichnung;BIC;Änderungskennzeichen;Bankleitzahllöschung
+      12345678;2;Branch;TESTDE01XXX;U;0
+      12345678;1;Münchner Bank;TESTDE01XXX;M;0
+      23456789;1;Removed;TESTDE02XXX;D;0
+      34567890;1;Pending Removal;TESTDE03XXX;U;1
+      50010517;1;ING;INGDDEFFXXX;U;0
+    CSV
+
+    banks = Fints::BankDirectory.new(html: nil, properties: nil, sort_codes: csv).banks
+
+    assert_equal [ "directory-12345678" ], banks.keys
+    assert_equal({ bank_code: "12345678", bank_name: "Münchner Bank", endpoint: nil }, banks.values.first)
+  end
+
   test "matches unique HTTPS FinTS 3.0 endpoints by BLZ and BIC" do
     html = <<~HTML
       <table>

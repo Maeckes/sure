@@ -579,6 +579,44 @@ jobs:
             "${WORKER_DEPLOY_HOOK_URL}"
 
 
+  fints_release:
+    name: Publish FinTS release notes
+    needs: [prepare, merge]
+    if: github.repository == 'Maeckes/sure' && github.event_name == 'push' && github.ref == 'refs/heads/feature/fints'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prepare.outputs.commit }}
+
+      - name: Announce published FinTS image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ needs.prepare.outputs.commit }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          notes=docs/fints-release.md
+          IFS= read -r heading < "$notes"
+          if [[ ! "$heading" =~ ^#\ Sure\ v([0-9]+\.[0-9]+\.[0-9]+)\ with\ FinTS\ \(([1-9][0-9]*)\)$ ]]; then
+            echo "::error::Invalid heading in $notes"
+            exit 1
+          fi
+          tag="fints-v${BASH_REMATCH[1]}-${BASH_REMATCH[2]}"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            exit 0
+          fi
+          current_head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/feature/fints" --jq .object.sha)
+          if [[ "$current_head" != "$COMMIT" ]]; then
+            echo "A newer FinTS commit is on the branch. Its build can publish this release."
+            exit 0
+          fi
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" \
+            --target "$COMMIT" --title "${heading#\# }" --notes-file "$notes"
+
   helm:
     name: Package Helm chart
     needs: [prepare, merge]

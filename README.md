@@ -51,6 +51,12 @@ clients, and LLM agents. See [Sure Clients](docs/clients.md) for an overview.
 
 ### FinTS in this fork (Docker)
 
+To get update notifications, select **Watch → Custom → Releases** in this
+repository. FinTS releases are announced after the Docker image is published.
+When preparing a Sure upgrade or an important FinTS fix, update the version
+or revision in [the FinTS release notes](docs/fints-release.md). Documentation
+changes can leave that heading unchanged.
+
 1. Copy the [Docker Compose example](compose.example.yml) to `compose.yml`
    and follow the [Docker setup guide](docs/hosting/docker.md). Set the image
    for both `web` and `worker` to `ghcr.io/maeckes/sure:feature-fints`.

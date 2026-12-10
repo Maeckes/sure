@@ -51,8 +51,10 @@ clients, and LLM agents. See [Sure Clients](docs/clients.md) for an overview.
 
 ### FinTS in this fork (Docker)
 
-1. Follow the [Docker setup guide](docs/hosting/docker.md). Set the image for
-   both `web` and `worker` to `ghcr.io/maeckes/sure:feature-fints`.
+1. Copy the [Docker Compose example](compose.example.yml) to `compose.yml`
+   and follow the [Docker setup guide](docs/hosting/docker.md). Set the image
+   for both `web` and `worker` to `ghcr.io/maeckes/sure:feature-fints`.
+   Use the same image for the optional `backup` service if enabled.
    The FinTS worker comes with the image.
 2. Set `FINTS_PRODUCT_ID` in your local `.env` to your full 25-character
    [registered FinTS product identifier](https://www.fints.org/de/hersteller/produktregistrierung).
@@ -98,7 +100,10 @@ with your bank. If the endpoint is missing, enter it manually before saving.
 
 ## Forking and Attribution
 
-This repo is a community fork of the archived Maybe Finance repo.
+This FinTS fork is based on Sure, which originated from Maybe Finance.
+It is **not affiliated with or endorsed by Maybe Finance Inc.**
+
+See the [AGPLv3 license](LICENSE) included in this repository.
 You’re free to fork it under the AGPLv3 license — but we’d love it if you stuck around and contributed here instead.
 
 To stay compliant and avoid trademark issues:

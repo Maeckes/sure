@@ -4,15 +4,20 @@ class FintsItemsController < ApplicationController
   before_action :require_admin!
   before_action :require_self_hosted_fints!
   before_action :set_fints_item, except: %i[new create]
+  before_action :load_bank_directory, only: %i[new create]
 
   def new
-    @fints_item = Current.family.fints_items.build(name: "ING FinTS", **Fints::Profile::ING)
-    @fints_item.profile_id = @profile_id = "ing"
+    @fints_item = Current.family.fints_items.build
+    @fints_item.profile_id = @profile_id = "custom"
   end
 
   def create
     @profile_id = params.dig(:fints_item, :profile_id).to_s
-    profile = Fints::Profile.resolve(id: @profile_id, **profile_params.to_h.symbolize_keys)
+    profile = if (bank = @bank_directory[@profile_id])
+      bank.merge(endpoint: profile_params[:endpoint])
+    else
+      Fints::Profile.resolve(id: @profile_id, **profile_params.to_h.symbolize_keys)
+    end
     @fints_item = Current.family.fints_items.build(fints_item_params.merge(profile))
     @fints_item.profile_id = @profile_id
 
@@ -106,6 +111,10 @@ class FintsItemsController < ApplicationController
   end
 
   private
+
+    def load_bank_directory
+      @bank_directory = Fints::BankDirectory.load.banks
+    end
 
     def set_fints_item
       @fints_item = Current.family.fints_items.active.find(params[:id])
